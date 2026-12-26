@@ -525,7 +525,7 @@ fout=[k for k,(s_,_,_) in OB.items() if s_ is not None and not s_.isValid()]
 print('ongeldige vormen:',fout)
 bb=comp([s_ for k,(s_,_,_) in OB.items() if s_ is not None and k not in IN]).BoundBox; print('omvang',bb)
 KLEUR=json.load(open(ROOT+'/scripts/kleuren.json'))
-doc=App.newDocument(NAAM.replace('-','')); gr={}; BIB='0 Onderdelen (1x getekend, verborgen)'
+doc=App.newDocument(NAAM.replace('-','')); doc.License='CC BY-NC 4.0'; doc.LicenseURL='https://creativecommons.org/licenses/by-nc/4.0/'; gr={}; BIB='0 Onderdelen (1x getekend, verborgen)'
 import re, unicodedata
 def intern(s): return ''.join(w[:1].upper()+w[1:] for w in re.findall('[A-Za-z0-9]+',unicodedata.normalize('NFKD',s)))
 def groep(pad):
