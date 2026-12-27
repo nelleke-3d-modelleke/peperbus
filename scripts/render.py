@@ -2,9 +2,10 @@
 import argparse,json,math,os,bpy,numpy as np
 from mathutils import Vector, Matrix
 R=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-CAM={'markt':((-95,3,1.6),(-5,0,31.5),39),'zuidwest':((-52,-42,1.7),(0,0,33),52),'zuidoost':((48,-55,14),(0,0,36),44),'noordwest':((-55,60,6),(0,0,32),46),
+CAM={'kerk_foto2014':((34.495, -48.582, 2.498),(34.15,-23.5,15),54.7),'markt':((-95,3,1.6),(-5,0,31.5),39),'zuidwest':((-52,-42,1.7),(0,0,33),52),'zuidoost':((48,-55,14),(0,0,36),44),'noordwest':((-55,60,6),(0,0,32),46),
  'achtkant':((-26,-15,41),(0,0,43.2),36),'portaal':((-20,1.0,1.7),(-5,0,8.3),58),'steunbeer':((-20,-14,20),(-5,-5,20.5),38),'top':((-16,-9,53),(0,0,55.3),42),'kerk_zuid':((30,-68,3.2),(24,0,17),62),'kerk_oost':((108,6,2.2),(56,1,10),36),'kerk_lucht_zo':((112,-88,62),(28,0,13),42),'kerk_lucht_nw':((-50,92,58),(28,0,14),44),'kerk_portaal':((34,-52,2.4),(34,-24,12.5),52),
  'kerk_oostwand':((82,-20,2.2),(57,-13,7.5),50),'galm':((-22,-9,27),(-5,0,28.6),42)}
+FOTO={'kerk_foto2014':(1.71084, 0.37390, -0.00044, 1388.6)}
 P=lambda t:tuple(map(float,t.split(',')))
 a=argparse.ArgumentParser(); a.add_argument('--camera',default='zuidwest',choices=CAM); a.add_argument('--pos',type=P); a.add_argument('--doel',type=P); a.add_argument('--hoek',type=float); a.add_argument('--samples',type=int,default=48); a.add_argument('--formaat',default='1000x1400'); a.add_argument('--zon',type=P,default=(235,38)); a.add_argument('--uit'); a.add_argument('--kerk',action='store_true',help='toren met kerk (scene_kerk.npz)'); A=a.parse_args()
 pos,doel,hoek=CAM[A.camera]; pos=A.pos or pos; doel=A.doel or doel; hoek=A.hoek or hoek
@@ -31,4 +32,6 @@ w=bpy.data.worlds.new('w'); sc.world=w; w.use_nodes=True; nt=w.node_tree; bg=nt.
 s.sky_type='NISHITA'; s.sun_elevation=math.radians(A.zon[1]); s.sun_rotation=math.radians(A.zon[0]); s.sun_size=math.radians(.6)   # kompasrichting: 0=N, 90=O
 nt.links.new(s.outputs[0],bg.inputs[0]); bg.inputs[1].default_value=.095
 c=bpy.data.cameras.new('c'); o=bpy.data.objects.new('c',c); sc.collection.objects.link(o); sc.camera=o; o.location=pos; o.rotation_euler=(Vector(doel)-Vector(pos)).to_track_quat('-Z','Y').to_euler(); c.sensor_fit='VERTICAL'; c.angle=math.radians(hoek); c.clip_end=2000
+if A.camera in FOTO and A.pos is None:            # exact het standpunt van een foto: richting, kanteling, rol en brandpunt (px bij 1440 hoog)
+    ya,pi_,ro,f_=FOTO[A.camera]; o.rotation_euler=(Matrix.Rotation(ya-math.pi/2,4,'Z')@Matrix.Rotation(pi_+math.pi/2,4,'X')@Matrix.Rotation(ro,4,'Z')).to_euler(); c.angle=2*math.atan(720/f_)
 x,y=map(int,A.formaat.split('x')); sc.render.resolution_x=x; sc.render.resolution_y=y; sc.render.engine='CYCLES'; sc.cycles.samples=A.samples; sc.cycles.use_denoising=True; sc.view_settings.view_transform='AgX'; sc.view_settings.look='AgX - Medium High Contrast'; sc.render.filepath=A.uit or R+'/renders/%s.png'%A.camera; bpy.ops.render.render(write_still=True)

@@ -27,9 +27,9 @@
 ## Hele kerk (`model/Sint-Gertrudiskerk.FCStd`)
 - Toren + kerk in een document; `Peperbus.FCStd` blijft het losse torenmodel. Bouwen: `KERK=1 scripts/bouw.sh` (ca. 35 s), daarna in FreeCAD `NAAM='Sint-Gertrudiskerk'` zetten en `inkleuren.py` draaien (ca. 3 min).
 - Ontwerp in `scripts/kerk.py`: travee, steunbeer, topgevel, oosttravee en venster zijn elk een keer getekend. Groep `7 Kerk` (schip, dwarsschip, koor, zijbeuk Nieuwe Werck, daken) en `8 Omgeving`.
-- Renders: `scripts/render.sh --camera kerk_zuid|kerk_oost|kerk_oostwand|kerk_portaal|kerk_lucht_zo|kerk_lucht_nw`.
-- Maten: AHN-laserhoogte + BAG-omtrek (z = NAP - 9,2 m; `scripts/controle_hoogte.py`: mediaan 0,01-0,19 m per dak); vensters en lijsten uit foto's (+-0,3 m).
-- Aangenomen: noordzijde (vensters gelijk aan de zuidzijde, foto's 1972), sacristieramen, portaaltje oostzijde, plaats dakkapellen. Schip vereenvoudigd tot een rechthoek (westgevel loopt in het echt tot ca. 1,5 m scheef). Belendende huizen en interieur niet gemodelleerd.
+- Renders: `scripts/render.sh --camera kerk_foto2014|kerk_zuid|kerk_oost|kerk_oostwand|kerk_portaal|kerk_lucht_zo|kerk_lucht_nw`.
+- Maten: AHN-laserhoogte + BAG-omtrek (z = NAP - 9,2 m; `scripts/controle_hoogte.py`: mediaan 0,00-0,14 m per dak); vensters en lijsten uit foto's (+-0,3 m).
+- Aangenomen: noordzijde (vensters gelijk aan de zuidzijde, foto's 1972), sacristieramen, portaaltje oostzijde. Plaats van de dakkapellen: luchtfoto 2026; vorm van dakkapellen, dakruiter en kruis: foto's. Schip vereenvoudigd tot een rechthoek (westgevel loopt in het echt tot ca. 1,5 m scheef). Belendende huizen en interieur niet gemodelleerd.
 
 ## Licentie
 [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/deed.nl): vrij te gebruiken en aan te passen met naamsvermelding (*nelleke-3d-modelleke*), niet commercieel. Gemaakt met hulp van Claude.

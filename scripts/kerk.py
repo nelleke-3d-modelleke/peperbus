@@ -5,7 +5,7 @@ log('kerk'); KG='7 Kerk/'
 S_,N_,O_,W_=(0,-1,0),(0,1,0),(1,0,0),(-1,0,0)
 YZ,YN,XW=-18300,18200,-6200                    # buitenvlak zuid-, noord- en westgevel schip [L]
 TX,TB,TZ,TN=34150,5150,-23500,23600            # dwarsschip: hart, halve breedte, kopgevels [L]
-B_TOREN=B; KY=900; OX=57600                               # hart koor, buitenvlak oostwand [L]
+B_TOREN=B; KY=700; OX=57600                               # hart koor, buitenvlak oostwand [L]
 def plaats(n,x,y): return frame(n,V(x,y,0))
 # ---- hulpjes
 def klijst(*a):
@@ -51,10 +51,10 @@ def stenen_k(nm,vlakken,groep,mats=None,soort='steen'):
         if f.Surface.TypeId!='Part::GeomPlane':
             if soort=='steen': tegel_uv(f,st)
         elif soort=='steen': tegel(f,lagen if abs(f.normalAt(0,0).z)<.02 else [i*170 for i in range(400)],(240,560),14,16,st,2.2)
-        elif soort=='lei': tegel(f,[i*230 for i in range(330)],(330,400),6,11,st,1.5)
+        elif soort=='lei': tegel(f,[i*165 for i in range(460)],(215,275),5,9,st,1.)
         else: tegel(f,[i*75 for i in range(400)],(225,235),10,7,st,1)
     for i,t in enumerate(st): 
-        if t: mesh('%s - %s %d'%(nm,soort,i+1),t,groep,{'steen':'steen','lei':'lei','bak':'kbak'}[soort]+str(i),mats)
+        if t: mesh('%s - %s %d'%(nm,soort,i+1),t,groep,{'steen':'steen','lei':'leik','bak':'kbak'}[soort]+str(i),mats)
 def buiten(s,extra=lambda f,c,n:True):
     """zichtbare vlakken van een lokaal getekend muurdeel (voorkant = -y)"""
     r=[]
@@ -87,7 +87,7 @@ stenen_k('Schip - westmuren',[rechthoek(W_,(XW,0,0),C+1700,-YZ,0,ZD-250),rechtho
 XO=TX-TB                                        # westmuur dwarsschip
 gt=box(XW-230,XO,YZ-230,YN+230,ZD-250,ZD).cut(box(XW+300,XO+10,YZ+300,YN-300,ZD-300,ZD+10)).cut(TOR); zet('Schip - gootlijst (wit)',gt,G+'/Dak','wit')
 q=lambda x0,y0,y1,z:Part.makePolygon([V(x0,y0,z),V(XO,y0,z),V(XO,y1,z),V(x0,y1,z),V(x0,y0,z)])
-ZP=16500; sd=Part.makeLoft([q(XW-200,YZ-200,YN+200,ZD),q(-2400,-13700,13700,ZP)],True,True).cut(TOR); zet('Schip - schilddak',sd,G+'/Dak','leidonker')
+ZP=16500; a_,b_=[[V(x0,y0,z),V(XO,y0,z),V(XO,y1,z),V(x0,y1,z)] for x0,y0,y1,z in((XW-200,YZ-200,YN+200,ZD),(-2400,-13700,13700,ZP))]; sd=veelvlak([a_,b_]+[(a_[k],a_[(k+1)%4],b_[(k+1)%4],b_[k]) for k in range(4)]).cut(TOR); zet('Schip - schilddak',sd,G+'/Dak','leikdonker')
 schuin=lambda s:[f for f in s.Faces if f.Surface.TypeId=='Part::GeomPlane' and .1<f.normalAt(0,0).z<.985]
 stenen_k('Schip - schilddak',schuin(sd),G+'/Dak',soort='lei')
 zet('Schip - plat dak (grind)',box(-2400,XO,-13700,13700,ZP,ZP+50).cut(TOR),G+'/Dak','grind')
@@ -101,20 +101,20 @@ s=comp([octp(a+80,b+33,z-60,z+60) for z in(4250,8600,12700)]); s.translate(tz); 
 log('schip')
 
 # ---------------------------------------------------------------- dwarsschip
-G=KG+'2 Dwarsschip'; ZE,ZR=16600,25100          # goot en nok [L]
+G=KG+'2 Dwarsschip'; ZE,ZR=16600,25350; GX,GZ0,GZ1=TB-250,17470,25050          # goot en nok [L]
 KOP=[plaats(S_,TX,TZ),plaats(N_,TX,TN)]          # zuid- en noordgevel gelijk [P]
-w,wo,zt,h,zb=2100,2450,20200,3300,8950; ZV=750   # groot venster; dorpel portaal
-gv=[(-TB,0),(TB,0),(TB,17150),(TB-650,17350),(330,25650),(330,26500),(-330,26500),(-330,25650),(-TB+650,17350),(-TB,17150)]
+w,wo,zt,h,zb=2100,2450,20200,3300,8650; ZV=750   # groot venster; dorpel portaal
+gv=[(-TB,0),(TB,0),(TB,17150),(GX,GZ0),(330,GZ1),(330,26100),(-330,26100),(-330,GZ1),(-GX,GZ0),(-TB,17150)]
 s=Part.Face(Part.makePolygon([V(x,0,z) for x,z in gv+gv[:1]])).extrude(V(0,900,0))
 s=s.cut([sleuf(wo,w,zt,h,zb,480,1000),sleuf(1500,1080,6750,1750,ZV,520,1000),box(-330,330,-10,1000,21850,22510)])
 reeks('Dwarsschip - topgevel',s,KOP,G+'/Topgevels','voeg'); stenen_k('Dwarsschip - topgevel',buiten(s,lambda f,c,n:abs(c.x)<TB-5 and c.y<600),G+'/Topgevels',KOP)
 dk=[]                                            # afdekking topgevel
 for e in(-1,1):
-    a=V(e*(TB-650),0,17350); b=V(e*330,0,25650); t=b-a; n=V(e*t.z*e,0,-t.x*e*e); n=V(e*abs(t.z),0,abs(t.x)); n.normalize()
-    dk.append(Part.Face(Part.makePolygon([a+V(0,-70,0),b+V(0,-70,0),b+n*110+V(0,-70,0),a+n*110+V(0,-70,0),a+V(0,-70,0)])).extrude(V(0,1040,0))); dk.append(box(min(e*(TB+60),e*(TB-700)),max(e*(TB+60),e*(TB-700)),-70,970,17250,17400))
-dk+=[box(-430,430,-90,990,26500,26620),Part.makeLoft([Part.makePolygon([V(x,y,26620) for x,y in((-430,-90),(430,-90),(430,990),(-430,990),(-430,-90))]),Part.makePolygon([V(x,y,26950) for x,y in((-20,-90),(20,-90),(20,990),(-20,990),(-20,-90))])],True,True)]
+    a=V(e*GX,0,GZ0); b=V(e*330,0,GZ1); t=b-a; n=V(e*t.z*e,0,-t.x*e*e); n=V(e*abs(t.z),0,abs(t.x)); n.normalize()
+    dk.append(Part.Face(Part.makePolygon([a+V(0,-70,0),b+V(0,-70,0),b+n*110+V(0,-70,0),a+n*110+V(0,-70,0),a+V(0,-70,0)])).extrude(V(0,1040,0))); dk.append(box(min(e*(TB+60),e*(GX-90)),max(e*(TB+60),e*(GX-90)),-70,970,17250,17480))
+dk+=[box(-430,430,-90,990,26100,26220),Part.makeLoft([Part.makePolygon([V(x,y,26220) for x,y in((-430,-90),(430,-90),(430,990),(-430,990),(-430,-90))]),Part.makePolygon([V(x,y,26550) for x,y in((-20,-90),(20,-90),(20,990),(-20,990),(-20,-90))])],True,True)]
 dk+=[klijst(wo+30,wo+190,zt+400,h+300,15500,90)]
-for z,x1 in((4150,1500),(8550,-1)):
+for z,x1 in((4150,1500),(8250,-1)):
     dk+=[water(a,b,0,30,z) for a,b in([(-TB+100,TB-100)] if x1<0 else [(-TB+100,-x1-240),(x1+240,TB-100)])]
 dk+=[water(-TB+100,-1700,-60,30,1500,70),water(1700,TB-100,-60,30,1500,70)]
 reeks('Dwarsschip - lijsten topgevel',comp(dk),KOP,G+'/Topgevels','lijst')
@@ -136,12 +136,12 @@ d=[pr(boog(900,3850,420,ZV,rond=True),760,820),box(-900,900,735,765,3180,3250),b
 reeks('Portaal - deuren (blauw)',comp(d),KOP,GP,'deurblauw'); reeks('Portaal - deurringen',comp([Part.makeTorus(70,11,V(e*330,728,1950),V(0,1,0)) for e in(-1,1)]),KOP,GP,'goud')
 reeks('Portaal - lantaarn',comp([box(-110,110,-330,-110,2500,2950),Part.makeCone(150,30,170,V(0,-220,2950)),box(-20,20,-230,30,3080,3120)]),[m*schuif(e*2500,0,0) for m in KOP for e in(-1,1)],GP,'ijzer')
 # hoeksteunberen
-trap=[(0,4150,1650),(4150,8550,1500),(8550,15800,1150)]; s=steunbeer(1050,trap,15800,650)
+trap=[(0,4150,1650),(4150,8250,1500),(8250,15800,1150)]; s=steunbeer(1050,trap,15800,650)
 BD=[m*schuif(e*(TB-520),0,0) for m in KOP for e in(-1,1)]+[plaats(n,TX+n[0]*TB,y) for n in(W_,O_) for y in(TZ+480,TN-480)]+[plaats(O_,TX+TB,-18000)]
 reeks('Dwarsschip - steunbeer',s,BD,G+'/Steunberen','voeg'); reeks('Dwarsschip - steunbeer lijsten',beerlijst(1050,trap),BD,G+'/Steunberen','lijst'); stenen_k('Dwarsschip - steunbeer',buiten(s,lambda f,c,n:c.y<35),G+'/Steunberen',BD)
 zet('Dwarsschip - langsmuren',comp([box(TX+(-TB if e<0 else TB-900),TX+(-TB+900 if e<0 else TB),TZ+900,TN-900,0,ZE-200) for e in(-1,1)]),G+'/Muren','voeg')
-xo=TX+TB; stenen_k('Dwarsschip - langsmuren',[rechthoek(W_,(XO,0,0),-TN,-YN-900,0,ZE-200),rechthoek(W_,(XO,0,0),-YZ+900,-TZ,0,ZE-200)]+[rechthoek(W_,(XO,0,0),a,b,13000,ZE-200) for a,b in((-YN,-13700),(13700,-YZ))]
-   +[rechthoek(O_,(xo,0,0),TZ,-13300,0,ZE-200),rechthoek(O_,(xo,0,0),-13300,-9500,12350,ZE-200),rechthoek(O_,(xo,0,0),11300,15000,12350,ZE-200),rechthoek(O_,(xo,0,0),15000,TN,0,ZE-200)],G+'/Muren')
+xo=TX+TB; stenen_k('Dwarsschip - langsmuren',[rechthoek(W_,(XO,0,0),-TN,-YN,0,ZE-200),rechthoek(W_,(XO,0,0),-YZ,-TZ,0,ZE-200)]+[rechthoek(W_,(XO,0,0),a,b,13000,ZE-200) for a,b in((-YN,-13700),(13700,-YZ))]
+   +[rechthoek(O_,(xo,0,0),TZ,-13300,0,ZE-200),rechthoek(O_,(xo,0,0),-13300,-4800,12350,ZE-200),rechthoek(O_,(xo,0,0),6300,15000,12350,ZE-200),rechthoek(O_,(xo,0,0),15000,TN,0,ZE-200)],G+'/Muren')
 zet('Dwarsschip - gootlijst (wit)',comp([box(TX+e*(TB+90)-200,TX+e*(TB+90)+200,TZ+900,TN-900,ZE-200,ZE) for e in(-1,1)]),G+'/Dak','wit')
 # traptoren in de noordwesthoek [L]
 a=1050; b=a*.4142; p=V(28300,19650,0); s=octp(a,b,0,19000); s.translate(p); zet('Traptoren noordwest - romp',s,G+'/Traptoren','voeg')
@@ -150,28 +150,33 @@ s=octp(a+130,b+54,19000,19150).fuse(lofts(koepel(a+110,b+45,120,50,19150,20500,6
 log('dwarsschip')
 
 # ---------------------------------------------------------------- koor
-G=KG+'3 Koor'; ZK_=15350; KH=5600; PX,PH=54700,2600; RX=50100
+G=KG+'3 Koor'; ZK_=15350; KH=5750; PX,PH=54850,2350; RX=49400; SX=51000    # [L]
 def spiegel(pts): return [(x,2*KY-y) for x,y in pts][::-1]
-aps=[(50300,KY-KH+250),(PX-150,KY-PH),(PX-150,KY+PH),(50300,KY+KH-250),(49300,KY+KH-250),(49300,KY-KH+250)]
+aps=[(SX,KY-KH+250),(PX-150,KY-PH),(PX-150,KY+PH),(SX,KY+KH-250),(49300,KY+KH-250),(49300,KY-KH+250)]
 s=prisma(aps,12300,ZK_-200); zet('Koorsluiting - bovenmuur (baksteen)',s,G+'/Muren','baksteen'); stenen_k('Koorsluiting',[f for f in s.Faces if f.normalAt(0,0).x>.2],G+'/Muren',soort='bak')
-A,R,W1,S1,P1,P2,N1,W2=(XO,KY,ZR),(RX,KY,ZR),(XO,KY-KH,ZK_),(50300,KY-KH,ZK_),(PX,KY-PH-60,ZK_),(PX,KY+PH+60,ZK_),(50300,KY+KH,ZK_),(XO,KY+KH,ZK_)
+A,R,W1,S1,P1,P2,N1,W2=(XO,KY,ZR),(RX,KY,ZR),(XO,KY-KH,ZK_),(SX,KY-KH,ZK_),(PX,KY-PH-60,ZK_),(PX,KY+PH+60,ZK_),(SX,KY+KH,ZK_),(XO,KY+KH,ZK_)
 kd=veelvlak([(A,R,S1,W1),(R,S1,P1),(R,P1,P2),(R,P2,N1),(R,A,W2,N1),(A,W1,W2),(W1,S1,P1,P2,N1,W2)])
 e=TB+230; td=profiel([(-1,0),(1,0),(0,1)],0,1) if False else veelvlak([((TX-e,TZ+850,ZE),(TX,TZ+850,ZR),(TX+e,TZ+850,ZE)),((TX-e,TN-850,ZE),(TX,TN-850,ZR),(TX+e,TN-850,ZE)),((TX-e,TZ+850,ZE),(TX,TZ+850,ZR),(TX,TN-850,ZR),(TX-e,TN-850,ZE)),((TX+e,TZ+850,ZE),(TX,TZ+850,ZR),(TX,TN-850,ZR),(TX+e,TN-850,ZE)),((TX-e,TZ+850,ZE),(TX+e,TZ+850,ZE),(TX+e,TN-850,ZE),(TX-e,TN-850,ZE))])
 def lessen(e): # lessenaarsdak boven de kooromgang
     y=lambda d:KY+e*d; return profiel([(y(5000),12350),(y(9200),12350),(y(9200),12500),(y(5500),ZK_+30),(y(5000),ZK_+30)],TX+TB-300,51200)
-def schild(x0,x1,xr,y0,y1,r0,r1,z,zr):
-    a,b,c,d=(x0,y0,z),(x1,y0,z),(x1,y1,z),(x0,y1,z); p,q=(xr,r0,zr),(xr,r1,zr); return veelvlak([(a,b,p),(b,c,q,p),(c,d,q),(d,a,p,q),(a,b,c,d)])
-ZO=13600; az=schild(49150,OX+450,53800,-25900,-4500,-22600,-8600,ZO,19300); an=schild(49900,OX+800,54100,7300,27700,10700,24900,ZO,19300)
-dak=td.fuse([kd,lessen(-1),lessen(1),az,an]); zet('Leien daken dwarsschip, koor en oostbeuk',dak,KG+'5 Daken/Leien','leidonker')
+def schild(xw,xo,sc,ym,yh,yr,z,zr,dz=0):
+    """schilddak met iets scheve nok [L]: goten xw/xo bij y=ym en nok ertussen, allemaal scheef met sc; yh = (goot zuidwest, zuidoost, noordoost, noordwest), yr = nokeinden"""
+    X=lambda x0,y:x0+sc*(y-ym); xr=lambda y:X(xw+(xo-xw)*.5+dz,y); a,b,c,d=(X(xw,yh[0]),yh[0],z),(X(xo,yh[1]),yh[1],z),(X(xo,yh[2]),yh[2],z),(X(xw,yh[3]),yh[3],z); p,q=(xr(yr[0]),yr[0],zr),(xr(yr[1]),yr[1],zr)
+    return veelvlak([(a,b,p),(b,c,q,p),(c,d,q),(d,a,p,q),(a,b,c,d)]),(a,b,c,d,p,q)
+ZF_=12300; ZO=13600; az,HZ=schild(49350,58020,.026,-15000,(-25600,-25600,-5400,-3700),(-22150,-7800),ZO,19250); an,HN=schild(50000,58450,.0147,17000,(6000,8000,27750,27900),(10750,24500),ZO,19330,150)
+dak=td.fuse([kd,lessen(-1),lessen(1),az,an]); zet('Leien daken dwarsschip, koor en oostbeuk',dak,KG+'5 Daken/Leien','leikdonker'); zet('Oostbeuken - muurtje onder de dakrand bij het koor',comp([box(50100,52500,6300,8200,ZF_,ZO-10),box(50000,52500,-5600,-4000,ZF_,ZO-10)]),G+'/Muren','baksteen')
 stenen_k('Leien daken',schuin(dak),KG+'5 Daken/Leien',soort='lei'); log('daken: geldig %s'%dak.isValid())
-f=Part.Face(Part.makePolygon([V(0,-4850,15900),V(0,4850,15900),V(0,0,24850),V(0,-4850,15900)])); f.translate(V(XO-60,KY,0)); zet('Westtopje boven het schip (baksteen)',f.extrude(V(120,0,0)),KG+'5 Daken/Leien','baksteen')
+f=Part.Face(Part.makePolygon([V(0,-5350,15900),V(0,5350,15900),V(0,0,25200),V(0,-5350,15900)])); f.translate(V(XO-60,KY,0)); wt=f.extrude(V(120,0,0)); zet('Westtopje boven het schip (baksteen)',wt,KG+'5 Daken/Leien','baksteen'); stenen_k('Westtopje boven het schip',[q_ for q_ in wt.Faces if q_.normalAt(0,0).x<-.9],KG+'5 Daken/Leien',soort='bak')
 # nokken en hoekkepers in lood
-kp=[((TX,TZ+900,ZR),(TX,TN-900,ZR)),(A,R),(R,S1),(R,P1),(R,P2),(R,N1),((53800,-22600,19300),(53800,-8600,19300)),((54100,10700,19300),(54100,24900,19300))]
-for x0,x1,xr,y0,r0 in((49150,OX+450,53800,-25900,-22600),(49150,OX+450,53800,-4500,-8600),(49900,OX+800,54100,27700,24900),(49900,OX+800,54100,7300,10700)): kp+=[((x,y0,ZO),(xr,r0,19300)) for x in(x0,x1)]
+kp=[((TX,TZ+900,ZR),(TX,TN-900,ZR)),(A,R),(R,S1),(R,P1),(R,P2),(R,N1)]+[k for a,b,c,d,p,q in(HZ,HN) for k in((p,q),(a,p),(b,p),(c,q),(d,q))]
 zet('Nokken en hoekkepers (lood)',comp([buis(a,b,85) for a,b in kp]),KG+'5 Daken/Leien','lood')
-gp=[(49300,KY-KH-150),(50400,KY-KH-150),(PX+180,KY-PH-150),(PX+180,KY+PH+150),(50400,KY+KH+150),(49300,KY+KH+150)]
-zet('Koorsluiting - gootlijst (wit)',prisma(gp,ZK_-200,ZK_).cut(prisma([(49000,KY-KH+500),(50100,KY-KH+500),(PX-500,KY-PH+300),(PX-500,KY+PH-300),(50100,KY+KH-500),(49000,KY+KH-500)],ZK_-300,ZK_+10)),G+'/Muren','wit')
-ZF=12300; zet('Kooromgang - plat dak (lood)',comp([box(xo,49500,-13300,-7800,ZF-150,ZF),box(xo,50300,9700,15000,ZF-150,ZF),box(50300,OX+900,-4500,7300,ZF-150,ZF)]),G+'/Dak','lood')
+gp=[(49300,KY-KH-150),(SX+100,KY-KH-150),(PX+180,KY-PH-150),(PX+180,KY+PH+150),(SX+100,KY+KH+150),(49300,KY+KH+150)]
+zet('Koorsluiting - gootlijst (wit)',prisma(gp,ZK_-200,ZK_).cut(prisma([(49000,KY-KH+500),(SX-200,KY-KH+500),(PX-500,KY-PH+300),(PX-500,KY+PH-300),(SX-200,KY+KH-500),(49000,KY+KH-500)],ZK_-300,ZK_+10)),G+'/Muren','wit')
+ZF=12340; zet('Kooromgang - plat dak (lood)',comp([box(xo,50400,-13300,-7800,ZF-150,ZF),box(xo,51000,9700,15000,ZF-150,ZF),box(50300,OX+900,-6000,8700,ZF-150,ZF)]),G+'/Dak','lood')
+zet('Kooromgang - roeven op het loden dak',comp([box(52000,OX+880,y,y+45,ZF,ZF+55) for y in range(-4200,7200,620)]),G+'/Dak','lood')
+for e_ in(-1,1):                                 # dakraam in de lessenaarsdaken [O]
+    y0=KY+e_*8050; hk_=math.degrees(math.atan((ZK_+30-12500)/3700.)); R_=lambda q:(q.rotate(V(0,0,0),V(1,0,0),-e_*hk_),q.translate(V(45700,y0,12500+(9200-8050)*(ZK_+30-12500)/3700.)),q)[2]
+    zet('Lessenaarsdak - dakraam %s'%('zuid' if e_<0 else 'noord'),R_(box(-350,350,-600,600,-60,160).cut(box(-280,280,-530,530,100,200))),G+'/Dak','lood'); zet('Lessenaarsdak - glas %s'%('zuid' if e_<0 else 'noord'),R_(box(-280,280,-530,530,110,120)),G+'/Dak','glas')
 # zijkapellen [L][P]
 GZ=G+'/Zijkapellen'; w,wo,zt,h,zb=1150,1450,9700,1750,3400
 KAP=[(S_,-13300,[(xo,43300),(43300,47650),(47650,49400)]),(N_,15000,[(xo,42500),(42500,46500),(46500,50200)])]; VK=[]; mu=[]; st=[]; li=[]; bk=[]; tl=[]
@@ -192,7 +197,7 @@ GS=G+'/Sacristie'; x0,x1,y0,y1=41600,49950,15000,21000
 s=box(x0,x1,y0,y1,0,6400).cut(box(x0+500,x1-500,y0-1,y1-500,-1,6200)); SV=[plaats(N_,x,y1) for x in(43300,45700,48100)]
 s=s.cut([_tr(pr(boog(450,4600,600,2300),-20,600),m) for m in SV]); zet('Sacristie - muren (baksteen)',s,GS,'baksteen'); stenen_k('Sacristie',[f for f in s.Faces if f.CenterOfMass.y>y1-5 or f.CenterOfMass.x<x0+5],GS,soort='bak')
 sd=veelvlak([((x0-150,y0,6450),(x0-150,y1+150,6450),(x0+2300,18000,9000)),((x0-150,y1+150,6450),(x1,y1+150,6450),(x1,18000,9000),(x0+2300,18000,9000)),((x0-150,y0,6450),(x1,y0,6450),(x1,18000,9000),(x0+2300,18000,9000)),((x1,y0,6450),(x1,y1+150,6450),(x1,18000,9000)),((x0-150,y0,6450),(x1,y0,6450),(x1,y1+150,6450),(x0-150,y1+150,6450))])
-zet('Sacristie - dak',sd,GS,'leidonker'); stenen_k('Sacristie - dak',schuin(sd),GS,soort='lei')
+zet('Sacristie - dak',sd,GS,'leikdonker'); stenen_k('Sacristie - dak',schuin(sd),GS,soort='lei')
 g,l=ruit(450,4600,600,2300,250,220,280); reeks('Sacristie - raam',comp([g]),SV,GS,'glas'); reeks('Sacristie - raam kozijn',tracering(450,4600,600,2300,2,70,90,190),SV,GS,'wit')
 log('koor')
 
@@ -256,24 +261,41 @@ log('oostbeuk')
 # ---------------------------------------------------------------- dakruiter, dakkapellen, pironnen
 G=KG+'5 Daken/Dakruiter'; p=V(TX,600,0); a=620; b=a*.4142; T8=[App.Matrix(math.cos(t),-math.sin(t),0,p.x,math.sin(t),math.cos(t),0,p.y,0,0,1,0,0,0,0,1) for t in[math.pi/4*i for i in range(8)]]
 s=octp(a+120,b+50,23600,25500,a+40,b+17).fuse(octp(a+110,b+45,25500,25620)); s.translate(p); zet('Dakruiter - voet (lood)',s,G,'lood')
-q=box(-b,b,-a,-a+110,25620,27150).cut(pr(boog(b-65,27000,b-65,25950,0,0,True),-a-20,-a+130)); reeks('Dakruiter - zijde met opening',q,T8,G,'wit')
-s=fuse([octp(a+60,b+25,27150,27270),octp(a+150,b+62,27270,27400)]); s.translate(p); zet('Dakruiter - kroonlijst',s,G,'wit')
-s=lofts(koepel(a+90,b+37,130,54,27400,28250,7)).fuse(octp(130,54,28250,28500,90,37)); s.translate(p); zet('Dakruiter - koepeltje (lood)',s,G,'lood')
-zet('Dakruiter - piron',comp([buis((p.x,p.y,28400),(p.x,p.y,30600),18),Part.makeSphere(110,V(p.x,p.y,28850))]),G,'ijzer')
+HD=750; q=box(-b,b,-a,-a+110,25620,27150+HD).cut(pr(boog(b-60,27000+HD,b-60,25900,0,0,True),-a-20,-a+130)); reeks('Dakruiter - zijde met opening',q,T8,G,'loodwit')
+s=fuse([octp(a+60,b+25,27150,27270),octp(a+150,b+62,27270,27400)]); s.translate(p+V(0,0,HD)); zet('Dakruiter - kroonlijst',s,G,'wit')
+s=lofts(koepel(a+90,b+37,130,54,27400,28250,7)).fuse(octp(130,54,28250,28500,90,37)); s.translate(p+V(0,0,HD)); zet('Dakruiter - koepeltje (lood)',s,G,'lood')
+zet('Dakruiter - piron',comp([buis((p.x,p.y,28400+HD),(p.x,p.y,30600+HD),18),Part.makeSphere(170,V(p.x,p.y,28800+HD)),Part.makeCone(110,20,700,V(p.x,p.y,28900+HD))]),G,'ijzer')
 v=Part.Face(Part.makePolygon([V(a_,0,z) for a_,z in((-450,0),(60,60),(60,-90),(450,0),(300,170),(120,330),(-60,170),(-300,260),(-450,0))])).extrude(V(0,24,0)); 
-WV=[schuif(p.x,p.y,30350),schuif(RX,KY,27050)]; reeks('Windvaan (verguld)',v,WV,KG+'5 Daken/Dakruiter','goud'); zet('Koor - piron',comp([buis((RX,KY,ZR-50),(RX,KY,27400),20),Part.makeSphere(140,V(RX,KY,25550))]),G,'lood')
+zet('Windvaan (verguld)',(v.translate(V(p.x,p.y,30350+HD)),v)[1],G,'goud')
+c_=V(RX,KY,28250); zet('Koor - piron',comp([buis((RX,KY,ZR-50),(RX,KY,29000),22),Part.makeCone(190,45,650,V(RX,KY,ZR-60))]),G,'lood'); zet('Koor - bol (verguld)',Part.makeSphere(150,V(RX,KY,27300)),G,'goud')
+zet('Koor - kruis met ring',comp([Part.makeTorus(330,20,c_,V(1,0,0))]+[buis(c_-d*620,c_+d*620,18) for d in(V(0,1,0),V(0,0,1))]+[buis(c_-d*430,c_+d*430,13) for d in(V(0,.7071,.7071),V(0,.7071,-.7071))]+[Part.makeSphere(45,c_+d*620) for d in(V(0,1,0),V(0,-1,0),V(0,0,1))]),G,'ijzer')
 G=KG+'5 Daken/Dakkapellen'                       # lokaal: voorkant -y, onderkant kozijn z=0, dakvlak loopt naar achteren op
-q=box(-330,330,-60,900,-60,820).fuse([box(-400,400,-130,950,820,890),profiel([(-130,890),(950,890),(950,900),(-130,900)],-400,400)]).cut(box(-230,230,-70,40,60,740)); f=Part.Face(Part.makePolygon([V(-400,-130,890),V(400,-130,890),V(0,-130,1130),V(-400,-130,890)])).extrude(V(0,1080,0))
-ps=[]
-def kapel(n,x,y,z): ps.append(frame(n,V(x,y,z)))
-hw=(ZR-ZE)/(TB+230)
-for y in(-17500,-9000,9500,17500):
-    for n in(W_,O_): z=19300; kapel(n,TX+n[0]*(ZR-z)/hw,y,z)
-hk=(ZR-ZK_)/KH
-for n in(S_,N_): z=18800; kapel(n,45000,KY+n[1]*(ZR-z)/hk,z)
-for xr,d,yy in((53800,OX+450-53800,(-20500,-10500)),(54100,OX+800-54100,(12800,22800))):
-    for y in yy: z=14900; kapel(O_,xr+(19300-z)/(19300-ZO)*d,y,z); kapel(W_,xr-(19300-z)/(19300-ZO)*(xr-(49150 if y<0 else 49900)),y,z)
-reeks('Dakkapelletje',q.fuse(f),ps,G,'wit'); reeks('Dakkapelletje - ruit',box(-230,230,10,30,60,740),ps,G,'zwart')
+def dakkapel(b,h,t,diep):
+    """[P] wit kozijn met oren, getoogde opening en luik; ronde loden kap die naar achteren in het dak loopt. b = halve breedte, h = hoogte tot de aanzet van de boog, t = toog"""
+    def toog(bb,z,tt,y0,y1,z0):
+        c=Part.Arc(V(-bb,y0,z),V(0,y0,z+tt),V(bb,y0,z)).toShape(); return Part.Face(Part.Wire([c,Part.makeLine(V(bb,y0,z),V(bb,y0,z0)),Part.makeLine(V(bb,y0,z0),V(-bb,y0,z0)),Part.makeLine(V(-bb,y0,z0),V(-bb,y0,z))])).extrude(V(0,y1-y0,0))
+    w=b*.62; k=toog(b,h,t,0,120,0).cut(toog(w,h-90,t*.8,-10,60,110)).fuse([toog(b+70,h+60,t,-70,90,h-10).cut(toog(b-10,h-15,t,-80,-10,h-30)),box(-b-60,b+60,-70,120,-40,50)]+[box(e*(b-10)-45,e*(b-10)+45,-35,120,h*.55,h) for e in(-1,1)]+[box(-90,90,-85,100,h+t+20,h+t+95)])
+    return k,toog(w,h-90,t*.8,25,60,110),toog(b-15,h-20,t,120,diep,-60).cut(toog(b-60,h-60,t,100,diep+10,-70)) if False else toog(b-15,h-20,t,120,diep,-60),toog(b+45,h+80,t,-50,diep,h+10)
+hel=(ZR-ZE)/(TB+230); hko=(ZR-ZK_)/KH; PK=[]; PB=[]
+for y in(-15850,-6900,7850,17050):               # dwarsschip, plaats [O]
+    for n in(W_,O_): PK.append(frame(n,V(TX+n[0]*(ZR-20700)/hel,y,20700)))
+PK+=[frame(n,V(45300,KY+n[1]*(ZR-20600)/hko,20600)) for n in(S_,N_)]+[frame(W_,V(XW-200+(13900-ZD)*(XW*-1-2200.)/(ZP-ZD),-12200,13900))]
+def opdak(H,zr,n,y,z=14020):
+    a,b,c,d,p_,q_=H; o,u=(b,c) if n==O_ else (a,d) if n==W_ else (a,b); t=(z-ZO)/(zr-ZO)
+    if n in(S_,N_): e0=(a,b,p_) if n==S_ else (d,c,q_); return frame(n,V(y,e0[0][1]+t*(e0[2][1]-e0[0][1]),z))
+    x0=o[0]+(y-o[1])*(u[0]-o[0])/(u[1]-o[1]); xr=p_[0]+(y-p_[1])*(q_[0]-p_[0])/(q_[1]-p_[1]); return frame(n,V(x0+t*(xr-x0),y,z))
+PB+=[opdak(HZ,19250,O_,y) for y in(-21900,-9350)]+[opdak(HZ,19250,W_,-21800),opdak(HZ,19250,S_,53500)]+[opdak(HN,19330,O_,y) for y in(11200,23500)]+[opdak(HN,19330,W_,23600),opdak(HN,19330,N_,54550)]
+for nm,m,a_ in(('Dakkapel klein',PK,(400,820,170,900)),('Dakkapel oostbeuk',PB,(560,1130,230,1500))):
+    k,l_,w_,d_=dakkapel(*a_); reeks(nm+' - kozijn',k,m,G,'wit'); reeks(nm+' - luik',l_,m,G,'zwart'); reeks(nm+' - wangen',w_,m,G,'lood'); reeks(nm+' - ronde kap (lood)',d_,m,G,'lood')
+# ladderhaken op de leien [O][P]
+HK=[]; hq=comp([buis((0,-15,0),(0,-95,-40),11),buis((0,-95,-40),(0,-130,60),11),box(-20,20,-12,0,-30,200)])
+for y in range(-20500,22000,2900):
+    if -6000<y<7200: continue
+    for z in(17700,21400,24700):
+        for n in(W_,O_): HK.append(frame(n,V(TX+n[0]*(ZR-z)/hel,y,z)))
+HK+=[frame(n,V(x,KY+n[1]*(ZR-z)/hko,z)) for x in(41500,44000,46700,49000) for z in(16700,20000,24700) for n in(S_,N_)]
+for H,zr,ys in((HZ,19250,range(-20300,-9000,2500)),(HN,19330,range(12300,24000,2500))): HK+=[opdak(H,zr,n,y,z) for y in ys for z in(15300,18700) for n in(W_,O_)]
+reeks('Ladderhaken op de leien',hq,HK,G.replace('Dakkapellen','Leien'),'zinklicht')
 
 # ---------------------------------------------------------------- maaiveld rondom (markt = 0) [L]
 G='8 Omgeving'

@@ -3,7 +3,7 @@ import sys,json; import numpy as np; sys.path.insert(0,sys.argv[1]); import os; 
 from lok import H
 Z=np.load(R+'/renders/scene_kerk.npz'); x0,y0,st=-9,-28,.25; nx,ny=int(72/st),int(58/st); z=np.full((ny,nx),-1.)
 for i,(k,kl) in enumerate(json.loads(str(Z['meta']))):
-    if kl.startswith(('steen','lei0','lei1','lei2','bak','rbak','kbak')): continue
+    if kl.startswith(('steen','lei0','lei1','lei2','leik0','leik1','leik2','bak','rbak','kbak')): continue
     v,f=Z['v%d'%i],Z['f%d'%i]
     for m in Z['m%d'%i]:
         p=((v@m[:3,:3].T)+m[:3,3])/1000; T=p[f]; a=np.floor((T[:,:,0].min(1)-x0)/st).astype(int); b=np.ceil((T[:,:,0].max(1)-x0)/st).astype(int); c=np.floor((T[:,:,1].min(1)-y0)/st).astype(int); d=np.ceil((T[:,:,1].max(1)-y0)/st).astype(int)
